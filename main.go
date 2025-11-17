@@ -148,7 +148,6 @@ func BuildGETRequest(url *URL) string {
 	var builder strings.Builder
 	builder.WriteString(fmt.Sprintf("GET %s HTTP/1.1\r\n", url.Path))
 	builder.WriteString(fmt.Sprintf("Host: %s\r\n", url.Host))
-	builder.WriteString("User-Agent: Go-Minimal-HTTP-Client/1.0\r\n")
 	builder.WriteString("Connection: close\r\n")
 	builder.WriteString("\r\n")
 	return builder.String()
@@ -159,9 +158,8 @@ func BuildPOSTRequest(url *URL, body string, contentType string) string {
 	builder.WriteString(fmt.Sprintf("POST %s HTTP/1.1\r\n", url.Path))
 	builder.WriteString(fmt.Sprintf("Host: %s\r\n", url.Host))
 	builder.WriteString(fmt.Sprintf("Content-Type: %s\r\n", contentType))
-	builder.WriteString("User-Agent: Go-Minimal-HTTP-Client/1.0\r\n")
-	builder.WriteString("Connection: close\r\n")
 	builder.WriteString(fmt.Sprintf("Content-Length: %d\r\n", len(body)))
+	builder.WriteString("Connection: close\r\n")
 	builder.WriteString("\r\n")
 	builder.WriteString(body)
 	return builder.String()
