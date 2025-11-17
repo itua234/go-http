@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -71,6 +72,29 @@ func ParseURL(rawURL string) (*URL, error) {
 	return result, nil
 }
 
+func BuildGETRequest(url *URL) string {
+	var builder strings.Builder
+	builder.WriteString(fmt.Sprintf("GET %s HTTP/1.1\r\n", url.Path))
+	builder.WriteString(fmt.Sprintf("Host: %s\r\n", url.Host))
+	builder.WriteString("User-Agent: Go-Minimal-HTTP-Client/1.0\r\n")
+	builder.WriteString("Connection: close\r\n")
+	builder.WriteString("\r\n")
+	return builder.String()
+}
+
+func BuildPOSTRequest(url *URL, body string, contentType string) string {
+	var builder strings.Builder
+	builder.WriteString(fmt.Sprintf("POST %s HTTP/1.1\r\n", url.Path))
+	builder.WriteString(fmt.Sprintf("Host: %s\r\n", url.Host))
+	builder.WriteString(fmt.Sprintf("Content-Type: %s\r\n", contentType))
+	builder.WriteString("User-Agent: Go-Minimal-HTTP-Client/1.0\r\n")
+	builder.WriteString("Connection: close\r\n")
+	builder.WriteString(fmt.Sprintf("Content-Length: %d\r\n", len(body)))
+	builder.WriteString("\r\n")
+	builder.WriteString(body)
+	return builder.String()
+}
+
 func main() {
 	urls := []string{
 		"http://example.com/path",
@@ -92,4 +116,10 @@ func main() {
 		println("  Path:", parsed.Path)
 		println()
 	}
+
+	request := ""
+	request += "GET /path HTTP/1.1\r\n"
+	request += "Host: example.com\r\n"
+	request += "Connection: close\r\n"
+	request += "\r\n"
 }
