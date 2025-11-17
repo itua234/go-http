@@ -90,7 +90,6 @@ func ParseResponse(rawResponse []byte) (*Response, error) {
 
 	separator := []byte("\r\n\r\n")
 	sepIndex := bytes.Index(rawResponse, separator)
-
 	if sepIndex == -1 {
 		return nil, errors.New("malformed response: missing header/body separator")
 	}
@@ -105,7 +104,6 @@ func ParseResponse(rawResponse []byte) (*Response, error) {
 
 	statusLine := string(headerLines[0])
 	statusParts := strings.SplitN(statusLine, " ", 3)
-
 	if len(statusParts) < 2 {
 		return nil, errors.New("malformed status line")
 	}
@@ -115,36 +113,29 @@ func ParseResponse(rawResponse []byte) (*Response, error) {
 	if err != nil {
 		return nil, errors.New("invalid status code")
 	}
-
 	statusText := ""
 	if len(statusParts) >= 3 {
 		statusText = statusParts[2]
 	}
 
-	// Step 4: Parse headers (skip the first line since that's the status line)
 	headers := make(map[string]string)
 
 	for i := 1; i < len(headerLines); i++ {
 		line := string(headerLines[i])
-
-		// Skip empty lines
 		if line == "" {
 			continue
 		}
 
-		// Split by the first colon only
 		colonIndex := strings.Index(line, ":")
 		if colonIndex == -1 {
-			continue // Skip malformed headers
+			continue
 		}
 
 		key := strings.TrimSpace(line[:colonIndex])
 		value := strings.TrimSpace(line[colonIndex+1:])
-
 		headers[key] = value
 	}
 
-	// Step 5: Return the parsed response
 	return &Response{
 		StatusCode: statusCode,
 		StatusText: statusText,
@@ -219,27 +210,67 @@ func SendRequest(method string, url *URL, body string, contentType string) ([]by
 	return response, nil
 }
 
+// GET makes an HTTP GET request
+func GET(rawURL string) (*Response, error) {
+	url, err := ParseURL(rawURL)
+	if err != nil {
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+
+	rawResponse, err := SendRequest("GET", url, "", "")
+	if err != nil {
+		return nil, err
+	}
+
+	return ParseResponse(rawResponse)
+}
+
+// POST makes an HTTP POST request
+func POST(rawURL string, body string, contentType string) (*Response, error) {
+	url, err := ParseURL(rawURL)
+	if err != nil {
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+
+	rawResponse, err := SendRequest("POST", url, body, contentType)
+	if err != nil {
+		return nil, err
+	}
+
+	return ParseResponse(rawResponse)
+}
+
+func PrintResponse(response *Response) {
+	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+	fmt.Printf("Status: %d %s\n", response.StatusCode, response.StatusText)
+	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+	fmt.Println("Headers:")
+	for key, value := range response.Headers {
+		fmt.Printf("  %s: %s\n", key, value)
+	}
+	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+	fmt.Println("Body:")
+	fmt.Println(string(response.Body))
+	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+}
+
 func main() {
-	urls := []string{
-		"http://example.com/path",
-		"https://api.example.com:8080/users",
-		"http://localhost:3000/",
-		"https://example.com",
+	fmt.Println("1. Making GET request to httpbin.org...")
+	response, err := GET("http://httpbin.org/get")
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+		return
 	}
+	PrintResponse(response)
 
-	for _, rawURL := range urls {
-		parsed, err := ParseURL(rawURL)
-		if err != nil {
-			println("Error:", err.Error())
-			continue
-		}
-		//response, err := SendRequest("GET", parsed, "", "")
-		println("URL:", rawURL)
-		println("  Scheme:", parsed.Scheme)
-		println("  Host:", parsed.Host)
-		println("  Port:", parsed.Port)
-		println("  Path:", parsed.Path)
-		println()
+	// fmt.Println("\n")
+
+	fmt.Println("2. Making POST request to httpbin.org...")
+	jsonBody := `{"name":"John Doe","email":"john@example.com"}`
+	response, err = POST("http://httpbin.org/post", jsonBody, "application/json")
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+		return
 	}
-
+	PrintResponse(response)
 }
