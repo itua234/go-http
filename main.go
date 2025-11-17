@@ -253,19 +253,14 @@ func PrintResponse(response *Response) {
 }
 
 func main() {
-	fmt.Println("1. Making GET request to httpbin.org...")
-	response, err := GET("http://httpbin.org/get")
-	if err != nil {
-		fmt.Printf("Error: %v\n", err)
-		return
-	}
-	PrintResponse(response)
-
-	// fmt.Println("\n")
-
-	fmt.Println("2. Making POST request to httpbin.org...")
-	jsonBody := `{"name":"John Doe","email":"john@example.com"}`
-	response, err = POST("http://httpbin.org/post", jsonBody, "application/json")
+	fmt.Println("2. Making POST request to https://resilience-17.onrender.com/payment-instructions...")
+	jsonBody := `{
+		"accounts": [
+			{"id": "acc-001", "balance": 1000, "currency": "NGN"},
+			{"id": "acc-002", "balance": 500, "currency": "NGN"}
+		],
+		"instruction": "CREDIT 300 NGN TO ACCOUNT acc-002 FOR DEBIT FROM ACCOUNT acc-001 ON 2026-12-31"}`
+	response, err := POST("http://localhost:8080/payment-instructions", jsonBody, "application/json")
 	if err != nil {
 		fmt.Printf("Error: %v\n", err)
 		return

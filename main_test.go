@@ -262,17 +262,12 @@ func TestParseResponse(t *testing.T) {
 }
 
 func TestSendRequestWithMockServer(t *testing.T) {
-	// Create a mock TCP server
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("failed to create listener: %v", err)
 	}
 	defer listener.Close()
 
-	// Get the actual port assigned
-	addr := listener.Addr().(*net.TCPAddr)
-
-	// Server goroutine
 	go func() {
 		conn, err := listener.Accept()
 		if err != nil {
@@ -280,7 +275,6 @@ func TestSendRequestWithMockServer(t *testing.T) {
 		}
 		defer conn.Close()
 
-		// Read the request (we don't validate it here)
 		buffer := make([]byte, 1024)
 		conn.Read(buffer)
 
@@ -293,7 +287,7 @@ func TestSendRequestWithMockServer(t *testing.T) {
 		conn.Write([]byte(response))
 	}()
 
-	// Make request to our mock server
+	addr := listener.Addr().(*net.TCPAddr)
 	url := &URL{
 		Scheme: "http",
 		Host:   "127.0.0.1",
@@ -306,7 +300,6 @@ func TestSendRequestWithMockServer(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	// Verify response
 	response, err := ParseResponse(rawResponse)
 	if err != nil {
 		t.Fatalf("failed to parse response: %v", err)
