@@ -71,14 +71,14 @@ The client is built in layers:
 
 ## Installation
 ```bash
-git clone https://github.com/yourusername/go-http-client.git
-cd go-http-client
+git clone https://github.com/itua234/go-http.git
+cd go-http
 go run main.go
 ```
 
 Or use it as a library:
 ```bash
-go get github.com/yourusername/go-http-client
+go get github.com/itua234/go-http
 ```
 
 ## Usage
